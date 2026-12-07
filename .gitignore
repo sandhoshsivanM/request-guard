@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# The dataset is downloaded by tools/PrepareData, never committed.
+data/*
+!data/.gitkeep
