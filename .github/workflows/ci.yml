@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # The dataset is 162 MB and never changes (its SHA-256 is pinned in tools/PrepareData).
+      - uses: actions/cache@v4
+        with:
+          path: data/source
+          key: dataset-d31cc6191584a0a5bf1d5495c9c6926a5708443b456b0e2b1dced5cee09daf7d
+
+      - name: Download and prepare the dataset
+        run: dotnet run -c Release --project tools/PrepareData
+
+      # Trains the model inside the test run and fails if it scores below the quality gate.
+      - name: Test (unit, API, model quality gate)
+        run: dotnet test -c Release --logger "console;verbosity=normal"
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image that gets deployed
+        run: docker build -t request-guard .
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name guard -p 8080:8080 request-guard
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && break || sleep 1; done
+          curl -fsS http://localhost:8080/health | grep -q '"status":"ok"'
+          curl -fsS http://localhost:8080/ | grep -q 'Request Guard'
+          normal=$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=maria&pwd=secreto12&remember=off&B1=Entrar')
+          attack=$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=ana%27+OR+%271%27%3D%271&pwd=x&remember=off&B1=Entrar')
+          echo "normal request: $normal, attack: $attack"
+          test "$normal" = 200 && test "$attack" = 403
+
+      - name: Container logs
+        if: always()
+        run: docker logs guard || true

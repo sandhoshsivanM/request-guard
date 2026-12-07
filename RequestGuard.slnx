@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/RequestGuard.Api/RequestGuard.Api.csproj" />
     <Project Path="src/RequestGuard.Core/RequestGuard.Core.csproj" />
+    <Project Path="src/RequestGuard.Training/RequestGuard.Training.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RequestGuard.Tests/RequestGuard.Tests.csproj" />

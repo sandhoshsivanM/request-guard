@@ -1,0 +1,114 @@
+[
+  {
+    "method": "GET",
+    "path": "/tienda1/miembros/editar.jsp",
+    "query": "modo=registro\u0026login=lukers\u0026password=ofere*nte\u0026nombre=Gast%F3n\u0026apellidos=Faix%F3\u0026email=bartowna%40professionalhost.do\u0026dni=69441548V\u0026direccion=Calle\u002BGola\u002BDe\u002BPerellonet%2C\u002B196%2C\u002B\u0026ciudad=Albuixech\u0026cp=33560\u0026provincia=Navarra\u0026ntc=5220241028812840\u0026B1=Registrar",
+    "body": "",
+    "isAttack": false
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/publico/anadir.jsp",
+    "query": "",
+    "body": "id=1\u0026nombre=Vino\u002BRioja\u0026precio=39\u0026cantidad=31\u0026B1=A%F1adir\u002Bal\u002Bcarrito",
+    "isAttack": false
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/publico/autenticar.jsp",
+    "query": "",
+    "body": "modo=entrar\u0026login=thibaud79\u0026pwd=r393lin3nte\u0026remember=on\u0026B1=Entrar",
+    "isAttack": false
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/pagar.jsp",
+    "query": "modo=insertar\u0026precio=847\u0026B1=Pasar\u002Bpor\u002Bcaja",
+    "body": "",
+    "isAttack": false
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/publico/registro.jsp",
+    "query": "",
+    "body": "modo=registro\u0026login=crosswel\u0026password=f3ac76025\u0026nombre=Enrico\u0026apellidos=Jord%E1\u0026email=burstein%40g-audio.ee\u0026dni=92621448B\u0026direccion=Calle\u002BTremp%2C\u002B196\u002B11%3FG\u0026ciudad=San\u002BIldefonso\u0026cp=01478\u0026provincia=Barcelona\u0026ntc=7895531711840476\u0026B1=Registrar",
+    "isAttack": false
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/vaciar.jsp",
+    "query": "B2=Vaciar\u002Bcarrito",
+    "body": "",
+    "isAttack": false
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/miembros/editar.jsp",
+    "query": "",
+    "body": "modo=registro\u0026login=hardin5\u0026password=pu12%F18\u0026nombre=Xaviera\u0026apellidos=Melero\u002BBenaducci\u0026email=bourne_sereys8%40demasiado.com.ye\u0026dni=46415307L\u0026direccion=Calle\u002BTiberiades%2C\u002B90%2C\u002B8-F\u0026ciudad=Banast%E1s\u0026cp=31744\u0026provincia=Badajoz\u0026ntc=0799558149027812\u0026B1=Registrar",
+    "isAttack": false
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/anadir.jsp",
+    "query": "id=3\u0026nombre=Jam%F3n\u002BIb%E9rico\u0026precio=39\u0026cantidad=34\u0026B1=A%F1adir\u002Bal\u002Bcarrito",
+    "body": "",
+    "isAttack": false
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/miembros/editar.jsp",
+    "query": "",
+    "body": "modo=registro\u0026login=crowder\u0026password=%2520\u0026nombre=Cesaria\u0026apellidos=Estruch\u002BGuixa\u0026email=ebersole.finney%40mauroman.cr\u0026dni=83100561C\u0026direccion=Pla%E7a\u002BMossen\u002BGeis%2C\u002B115\u002B4%3FC\u0026ciudad=Porri%F1o%2C\u002BO\u0026cp=18520\u0026provincia=C%E1ceres\u0026ntc=8256741675769162\u0026B1=Registrar",
+    "isAttack": true
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/anadir.jsp",
+    "query": "id=2\u0026nombre=Jam%F3n\u002BIb%E9rico\u0026precio=100%2F\u0026cantidad=60\u0026B1=A%F1adir\u002Bal\u002Bcarrito",
+    "body": "",
+    "isAttack": true
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/autenticar.jsp",
+    "query": "modo=entrar\u0026login=bredfeld0\u0026pwd=43tete%2Cm638\u0026remember=on\u0026B1=Entrar",
+    "body": "",
+    "isAttack": true
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/caracteristicas.jsp",
+    "query": "id=%27%2C%270%27%29%3Bwaitfor\u002Bdelay\u002B%270%3A0%3A15%27%3B--",
+    "body": "",
+    "isAttack": true
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/publico/entrar.jsp",
+    "query": "",
+    "body": "errorMsg=Credenciales\u002Bincorrectas%3C%21--%23exec\u002Bcmd%3D%22rm\u002B-rf\u002B%2F%3Bcat\u002B%2Fetc%2Fpasswd%22\u002B--%3E",
+    "isAttack": true
+  },
+  {
+    "method": "POST",
+    "path": "/tienda1/publico/pagar.jsp",
+    "query": "",
+    "body": "modoA=insertar\u0026precio=1881\u0026B1=Pasar\u002Bpor\u002Bcaja",
+    "isAttack": true
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/registro.jsp",
+    "query": "modo=registro%3F\u0026login=fernan\u0026password=pul%21que\u0026nombre=Zulma\u0026apellidos=Corena\u002BLax\u0026email=perin-bouwmeester%4018horas.aq\u0026dni=44517452D\u0026direccion=Passatge\u002BTarragona%2C\u002B161\u002B4%3FF\u0026ciudad=Urnieta\u0026cp=31693\u0026provincia=Barcelona\u0026ntc=8995060519994325\u0026B1=Registrar",
+    "body": "",
+    "isAttack": true
+  },
+  {
+    "method": "GET",
+    "path": "/tienda1/publico/vaciar.jsp",
+    "query": "B2=Vaciar\u002Bcarritoparos%2522%2520style%3D%2522background%3Aurl%28javascript%3Aalert%28%27Paros%27%29%29",
+    "body": "",
+    "isAttack": true
+  }
+]

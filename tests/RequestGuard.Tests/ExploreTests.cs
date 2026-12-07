@@ -2,11 +2,8 @@ using RequestGuard.Core;
 
 namespace RequestGuard.Tests;
 
-/// <summary>
-/// Stage 1. These fail until you write the four methods in src/RequestGuard.Core/Explore.cs.
-/// Run only this stage with: dotnet test --filter Stage1
-/// </summary>
-public class Stage1ExploreTests
+/// <summary>The data checks, on five hand-made rows and then on the real dataset.</summary>
+public class ExploreTests
 {
     private static RequestSample Get(string path, bool attack, string query = "") => new("GET", path, query, "", attack);
     private static RequestSample Post(string path, string body, bool attack) => new("POST", path, "", body, attack);
@@ -70,7 +67,7 @@ public class Stage1ExploreTests
     }
 
     // The same four methods on the real dataset. The expected numbers were measured once and
-    // pinned here, so they also prove your data file is the same one everybody else has.
+    // pinned here, so they also prove the data file is the one the README describes.
     private static readonly Lazy<IReadOnlyList<RequestSample>> Real = new(() => Dataset.Load(Dataset.FindDefaultPath()));
 
     [Fact]

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request Guard: an ML.NET attack detector for ASP.NET Core</title>
+  <meta name="description" content="A middleware that scores each HTTP request as normal or attack with a model trained in ML.NET.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Request Guard</h1>
+    <p class="lede">An ASP.NET Core middleware that reads each incoming request and decides whether it is normal or an attack, using a model trained with ML.NET on 61,065 labelled requests to one online shop.</p>
+  </header>
+
+  <section class="card" aria-labelledby="try-title">
+    <h2 id="try-title">Check a request</h2>
+    <p class="muted">Pick an example the model never saw in training, or write your own. The shop is Spanish, so its paths and field names are too.</p>
+
+    <div class="examples">
+      <div><span class="group-label">Normal examples</span><div class="chips" id="normal-examples"></div></div>
+      <div><span class="group-label">Attack examples</span><div class="chips" id="attack-examples"></div></div>
+    </div>
+
+    <form id="request-form" novalidate>
+      <div class="row">
+        <label class="field narrow">Method
+          <select id="method"><option>GET</option><option>POST</option></select>
+        </label>
+        <label class="field">Path
+          <input id="path" type="text" maxlength="512" autocomplete="off" spellcheck="false" value="/tienda1/publico/autenticar.jsp">
+        </label>
+      </div>
+      <label class="field">Query string <span class="muted">(after the ?, URL-encoded)</span>
+        <textarea id="query" rows="2" maxlength="8192" spellcheck="false">modo=entrar&amp;login=maria&amp;pwd=secreto12&amp;remember=off&amp;B1=Entrar</textarea>
+      </label>
+      <label class="field">Form body <span class="muted">(POST only, URL-encoded)</span>
+        <textarea id="body" rows="2" maxlength="8192" spellcheck="false"></textarea>
+      </label>
+      <div class="actions">
+        <button type="submit" class="primary" id="score-button">Score this request</button>
+        <button type="button" id="send-button">Send it to the protected shop</button>
+      </div>
+    </form>
+
+    <p class="status" id="status" role="status" hidden></p>
+
+    <div id="result" hidden>
+      <div class="verdict-row">
+        <span class="verdict" id="verdict"></span>
+        <span id="verdict-text"></span>
+      </div>
+      <div class="meter" id="meter" role="img">
+        <div class="meter-track"><span class="meter-fill" id="meter-fill"></span><span class="meter-tick" id="meter-tick"></span></div>
+        <div class="meter-labels"><span>0% normal</span><span id="meter-threshold"></span><span>100% attack</span></div>
+      </div>
+      <p class="small muted" id="result-meta"></p>
+
+      <div id="parameters-block" hidden>
+        <h3>Which parameter caused it</h3>
+        <p class="small muted">Each parameter is removed in turn and the request is scored again. The drop in the score is that parameter's share of the suspicion.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Parameter</th><th>Value</th><th class="num">Effect on score</th><th aria-hidden="true"></th></tr></thead>
+            <tbody id="parameters"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="shop-result" hidden>
+      <h3>What the shop answered</h3>
+      <p id="shop-text"></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="quality-title">
+    <h2 id="quality-title">How good is it</h2>
+    <p class="muted" id="quality-intro"></p>
+    <div class="tiles" id="tiles"></div>
+
+    <h3>Against a detector with no machine learning</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Detector</th><th class="num">Attacks caught</th><th class="num">Normal requests wrongly flagged</th><th class="num">Flags that were right</th><th class="num">Accuracy</th></tr></thead>
+        <tbody id="comparison"></tbody>
+      </table>
+    </div>
+
+    <details>
+      <summary>The threshold trade-off</summary>
+      <p class="small muted">A lower threshold catches more attacks and annoys more real users. The shipped threshold was chosen on separate validation data so that at most 1 normal request in 100 is flagged.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th class="num">Threshold</th><th class="num">Attacks caught</th><th class="num">Normal wrongly flagged</th><th class="num">Flags that were right</th></tr></thead>
+          <tbody id="tradeoff"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>Limits you should know</summary>
+      <ul class="limits">
+        <li>The model learned the normal traffic of one application. On a different application it would flag almost everything, and would need that application's own traffic to retrain.</li>
+        <li>The data was recorded in 2010. Modern attack techniques are not in it.</li>
+        <li>About 1 normal request in 100 is flagged. In blocking mode that is a real user turned away, so a production setup would start in monitor mode.</li>
+        <li>This is a learning project, not a replacement for a web application firewall.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer class="small muted">
+    <p id="footer-model"></p>
+    <p>Data: CSIC 2010 HTTP dataset, taken from the web-attack-detection file on Hugging Face. Nothing you type here is stored or logged.</p>
+  </footer>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>
