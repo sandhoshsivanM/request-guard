@@ -111,13 +111,6 @@ dotnet run -c Release --project src/RequestGuard.Training   # about 1 minute
 dotnet test -c Release                                      # 74 tests, about 3 minutes
 ```
 
-With Docker:
-
-```bash
-docker build -t request-guard .
-docker run -p 8080:8080 request-guard
-```
-
 ## Use the middleware
 
 ```csharp

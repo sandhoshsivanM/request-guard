@@ -36,25 +36,69 @@ jobs:
       - name: Test (unit, API, model quality gate)
         run: dotnet test -c Release --logger "console;verbosity=normal"
 
-  container:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the image that gets deployed
-        run: docker build -t request-guard .
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
 
-      - name: Smoke test the container
+      # The trained model is in the repository, so publishing needs no data and no training.
+      - name: Publish
+        run: dotnet publish src/RequestGuard.Api -c Release -o publish
+
+      - name: Check the published app has its model and page
+        run: test -f publish/model/model.zip && test -f publish/model/metrics.json && test -f publish/model/examples.json && test -f publish/wwwroot/index.html
+
+      - name: Smoke test the published app
         run: |
-          docker run -d --name guard -p 8080:8080 request-guard
-          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && break || sleep 1; done
-          curl -fsS http://localhost:8080/health | grep -q '"status":"ok"'
-          curl -fsS http://localhost:8080/ | grep -q 'Request Guard'
-          normal=$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=maria&pwd=secreto12&remember=off&B1=Entrar')
-          attack=$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=ana%27+OR+%271%27%3D%271&pwd=x&remember=off&B1=Entrar')
+          (cd /tmp && dotnet "$GITHUB_WORKSPACE/publish/RequestGuard.Api.dll" --urls http://127.0.0.1:8080 > app.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/health && break || sleep 1; done
+          curl -fsS http://127.0.0.1:8080/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'Request Guard'
+          normal=$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=maria&pwd=secreto12&remember=off&B1=Entrar')
+          attack=$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=ana%27+OR+%271%27%3D%271&pwd=x&remember=off&B1=Entrar')
           echo "normal request: $normal, attack: $attack"
           test "$normal" = 200 && test "$attack" = 403
 
-      - name: Container logs
+      - name: App log
         if: always()
-        run: docker logs guard || true
+        run: cat /tmp/app.log || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: publish
+          retention-days: 7
+
+  deploy:
+    needs: [test, publish]
+    # Only from main, and only once the repository has been told which web app to deploy to.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: publish
+
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
+
+      # The free plan starts slowly after a deploy, so the first check is retried for a few minutes.
+      - name: Smoke test the live site
+        env:
+          SITE: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+        run: |
+          for i in $(seq 1 30); do curl -fsS --max-time 30 "$SITE/health" && break || sleep 10; done
+          curl -fsS "$SITE/health" | grep -q '"status":"ok"'
+          normal=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/tienda1/publico/autenticar.jsp?modo=entrar&login=maria&pwd=secreto12&remember=off&B1=Entrar")
+          attack=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/tienda1/publico/autenticar.jsp?modo=entrar&login=ana%27+OR+%271%27%3D%271&pwd=x&remember=off&B1=Entrar")
+          echo "normal request: $normal, attack: $attack"
+          test "$normal" = 200 && test "$attack" = 403
